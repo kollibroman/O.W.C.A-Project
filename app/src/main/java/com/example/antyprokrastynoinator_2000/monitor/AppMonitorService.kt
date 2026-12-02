@@ -22,7 +22,7 @@ class AppMonitorService : Service() {
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var detector: ForegroundAppDetector
     private lateinit var overlay: BlockingOverlay
-    private lateinit var allowedPackages: Set<String>
+    private lateinit var systemAllowedPackages: Set<String>
 
     private val checkRunnable = object : Runnable {
         override fun run() {
@@ -35,7 +35,7 @@ class AppMonitorService : Service() {
     override fun onCreate() {
         super.onCreate()
         detector = ForegroundAppDetector(this)
-        allowedPackages = ForegroundAppDetector.allowedPackages(this)
+        systemAllowedPackages = ForegroundAppDetector.allowedPackages(this)
         overlay = BlockingOverlay(this, onReturnToTask = ::returnToTask)
         createNotificationChannel()
     }
@@ -68,7 +68,10 @@ class AppMonitorService : Service() {
         }
 
         val foreground = detector.currentForegroundPackage()
-        if (foreground != null && foreground !in allowedPackages) {
+        val allowed = foreground == null ||
+                foreground in systemAllowedPackages ||
+                foreground in TaskRepository.whitelistedPackages.value
+        if (!allowed) {
             overlay.show(activeTask)
         } else {
             overlay.hide()

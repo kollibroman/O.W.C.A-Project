@@ -30,6 +30,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.antyprokrastynoinator_2000.ui.theme.IceBlue
@@ -50,7 +51,9 @@ private val FullWeekFormat = DateTimeFormatter.ofPattern("dd.MM.yyyy")
 fun WeekSelector(
     selectedDate: LocalDate,
     onDateSelected: (LocalDate) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onDayClick: (LocalDate) -> Unit = onDateSelected,
+    leadingInset: Dp? = null
 ) {
     var showWeekPicker by remember { mutableStateOf(false) }
 
@@ -110,7 +113,8 @@ fun WeekSelector(
         WeekDaysRow(
             weekStart = weekStart,
             selectedDate = selectedDate,
-            onDayClick = onDateSelected
+            onDayClick = onDayClick,
+            leadingInset = leadingInset
         )
     }
 }
@@ -119,7 +123,8 @@ fun WeekSelector(
 private fun WeekDaysRow(
     weekStart: LocalDate,
     selectedDate: LocalDate,
-    onDayClick: (LocalDate) -> Unit
+    onDayClick: (LocalDate) -> Unit,
+    leadingInset: Dp?
 ) {
     val today = LocalDate.now()
     val dayShape = RoundedCornerShape(8.dp)
@@ -127,7 +132,7 @@ private fun WeekDaysRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 4.dp, end = 4.dp, bottom = 8.dp)
+            .padding(start = leadingInset ?: 4.dp, end = if (leadingInset != null) 0.dp else 4.dp, bottom = 8.dp)
     ) {
         for (i in 0..6) {
             val day = weekStart.plusDays(i.toLong())

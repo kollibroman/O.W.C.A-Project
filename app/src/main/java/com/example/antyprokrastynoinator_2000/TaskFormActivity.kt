@@ -28,6 +28,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.antyprokrastynoinator_2000.ui.tasks.AddTaskScreen
 import com.example.antyprokrastynoinator_2000.ui.theme.Antyprokrastynoinator_2000Theme
 import com.example.antyprokrastynoinator_2000.ui.theme.IceBlue
+import com.example.antyprokrastynoinator_2000.ui.theme.disableForceDark
 import com.example.antyprokrastynoinator_2000.ui.theme.NavyPrimary
 import com.example.antyprokrastynoinator_2000.viewmodel.CalendarViewModel
 
@@ -35,6 +36,7 @@ class TaskFormActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA_TASK_ID = "extra_task_id"
+        const val EXTRA_TASK_CREATED = "extra_task_created"
 
         fun createIntent(context: Context, taskId: Int? = null): Intent {
             return Intent(context, TaskFormActivity::class.java).apply {
@@ -48,6 +50,7 @@ class TaskFormActivity : ComponentActivity() {
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        disableForceDark()
 
         val editingTaskId = intent.getIntExtra(EXTRA_TASK_ID, -1)
 
@@ -107,7 +110,10 @@ class TaskFormActivity : ComponentActivity() {
                             }
 
                             if (success) {
-                                setResult(RESULT_OK)
+                                setResult(
+                                    RESULT_OK,
+                                    Intent().putExtra(EXTRA_TASK_CREATED, taskToEdit == null)
+                                )
                                 finish()
                             } else {
                                 errorMessage = "Czas zadania pokrywa się z innym zadaniem o wyższym lub równym priorytecie!"
