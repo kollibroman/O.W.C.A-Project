@@ -37,6 +37,7 @@ import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.example.antyprokrastynoinator_2000.model.Task
+import com.example.antyprokrastynoinator_2000.ui.theme.disableForceDark
 import java.time.format.DateTimeFormatter
 
 // Pełnoekranowe okno (jak alarm) rysowane nad innymi aplikacjami.
@@ -58,6 +59,7 @@ class BlockingOverlay(
 
         val owner = OverlayLifecycleOwner().also { it.start() }
         val composeView = ComposeView(context).apply {
+            disableForceDark()
             setViewTreeLifecycleOwner(owner)
             setViewTreeSavedStateRegistryOwner(owner)
             setContent {

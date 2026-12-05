@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -259,6 +260,7 @@ fun AddTaskScreen(
                 onValueChange = {},
                 readOnly = true,
                 label = { Text("Priorytet") },
+                leadingIcon = selectedPriority?.let { p -> { ColorDot(p.color) } },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = isDropdownExpanded) },
                 colors = inputColors,
                 modifier = Modifier
@@ -274,6 +276,7 @@ fun AddTaskScreen(
                 priorities.forEach { option ->
                     DropdownMenuItem(
                         text = { Text(option.name, color = NavyPrimary) },
+                        leadingIcon = { ColorDot(option.color) },
                         onClick = {
                             selectedPriority = option
                             isDropdownExpanded = false
@@ -418,6 +421,17 @@ fun AddTaskScreen(
             )
         }
     }
+}
+
+@Composable
+private fun ColorDot(color: Color) {
+    Box(
+        modifier = Modifier
+            .size(16.dp)
+            .clip(CircleShape)
+            .background(color)
+            .border(1.dp, NavyPrimary.copy(alpha = 0.4f), CircleShape)
+    )
 }
 
 @Composable
