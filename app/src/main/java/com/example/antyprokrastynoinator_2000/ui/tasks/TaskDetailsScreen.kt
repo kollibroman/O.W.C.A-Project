@@ -3,9 +3,11 @@ package com.example.antyprokrastynoinator_2000.ui.tasks
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -16,6 +18,7 @@ import com.example.antyprokrastynoinator_2000.ui.theme.IceBlue
 import com.example.antyprokrastynoinator_2000.ui.theme.IceBlueLight
 import com.example.antyprokrastynoinator_2000.ui.theme.NavyPrimary
 import com.example.antyprokrastynoinator_2000.utils.formatForTask
+import com.example.antyprokrastynoinator_2000.utils.readableContentColor
 
 @Composable
 fun TaskDetailsScreen(
@@ -59,7 +62,16 @@ fun TaskDetailsScreen(
         Spacer(modifier = Modifier.height(16.dp))
 
         Text("Priorytet:", fontWeight = FontWeight.Bold, color = NavyPrimary)
-        Text(task.priority.name, color = NavyPrimary)
+        Text(
+            text = task.priority.name,
+            color = readableContentColor(task.priority.color),
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier
+                .padding(top = 2.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(task.priority.color)
+                .padding(horizontal = 10.dp, vertical = 4.dp)
+        )
 
         Spacer(modifier = Modifier.height(16.dp))
 
