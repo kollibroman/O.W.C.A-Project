@@ -1,3 +1,154 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="pl">
     <string name="app_name">Antyprokrastynoinator_2000</string>
+    <string name="app_title">Prokrastynoinator2000</string>
+
+    <!-- Wspólne -->
+    <string name="action_choose">Wybierz</string>
+    <string name="action_cancel">Anuluj</string>
+    <string name="action_back">Wróć</string>
+    <string name="action_edit">Edytuj</string>
+    <string name="action_delete">Usuń</string>
+    <string name="action_add">Dodaj</string>
+    <string name="action_save">Zapisz</string>
+    <string name="action_ok">OK</string>
+    <string name="action_open_menu">Otwórz menu</string>
+
+    <!-- Widoki kalendarza -->
+    <string name="view_mode_day">Dzień</string>
+    <string name="view_mode_week">Tydzień</string>
+    <string name="view_mode_month">Miesiąc</string>
+
+    <!-- Kalendarz -->
+    <string name="calendar_hours">Godziny</string>
+    <string name="calendar_previous_day">Poprzedni dzień</string>
+    <string name="calendar_next_day">Następny dzień</string>
+    <string name="calendar_previous_month">Poprzedni miesiąc</string>
+    <string name="calendar_next_month">Następny miesiąc</string>
+    <string name="calendar_more_tasks">+%1$d</string>
+    <string name="month_title">%1$s %2$d</string>
+    <string name="week_previous">Poprzedni tydzień</string>
+    <string name="week_next">Następny tydzień</string>
+    <string name="week_range">Tydzień: %1$s – %2$s</string>
+    <string name="week_picker_title">Wybierz dzień z tygodnia</string>
+    <string-array name="week_day_short_names">
+        <item>Pn</item>
+        <item>Wt</item>
+        <item>Śr</item>
+        <item>Cz</item>
+        <item>Pt</item>
+        <item>So</item>
+        <item>Nd</item>
+    </string-array>
+
+    <!-- Menu boczne -->
+    <string name="drawer_section_view">Widok kalendarza</string>
+    <string name="drawer_section_settings">Ustawienia</string>
+    <string name="drawer_priorities">Priorytety</string>
+    <string name="drawer_whitelist">Dozwolone aplikacje</string>
+    <string name="drawer_permissions">Uprawnienia</string>
+    <string name="drawer_permissions_badge">!</string>
+
+    <!-- Priorytety (wartości domyślne zapisywane w bazie) -->
+    <string name="priority_very_important">bardzo ważne</string>
+    <string name="priority_important">ważne</string>
+    <string name="priority_less_important">mało ważne</string>
+
+    <!-- Zarządzanie priorytetami -->
+    <string name="priorities_title">Priorytety</string>
+    <string name="priorities_hint">Kolejność = ważność (najważniejszy na górze). Zadanie nie może nachodzić na zadanie o tym samym lub ważniejszym priorytecie.</string>
+    <string name="priorities_new">Nowy priorytet</string>
+    <string name="priorities_edit">Edytuj priorytet</string>
+    <string name="priorities_delete_title">Usunąć priorytet?</string>
+    <string name="priorities_delete_text">Czy na pewno chcesz usunąć priorytet „%1$s”?</string>
+    <string name="priorities_cannot_delete">Nie można usunąć</string>
+    <string name="priorities_last_one">Musi zostać przynajmniej jeden priorytet.</string>
+    <string name="priorities_in_use">Tego priorytetu używa zadań: %1$d. Zmień im priorytet albo je usuń, zanim usuniesz priorytet.</string>
+    <string name="priorities_blocks">blokuje</string>
+    <string name="priorities_no_block">bez blokady</string>
+    <string name="priorities_more_important">Ważniejszy</string>
+    <string name="priorities_less_important">Mniej ważny</string>
+    <string name="priorities_name">Nazwa</string>
+    <string name="priorities_color">Kolor</string>
+    <string name="priorities_selected">Wybrany</string>
+    <string name="priorities_custom_color">Własny kolor (HEX)</string>
+    <string name="priorities_hex_prefix">#</string>
+    <string name="priorities_preview">Podgląd</string>
+    <string name="priorities_preview_sample">Przykładowe zadanie</string>
+    <string name="priorities_unnamed">?</string>
+    <string name="priorities_block_apps">Blokuj aplikacje</string>
+    <string name="priorities_block_apps_hint">W trakcie zadań z tym priorytetem inne aplikacje będą blokowane</string>
+    <string name="priorities_error_name">Podaj nazwę priorytetu</string>
+
+    <!-- Dozwolone aplikacje -->
+    <string name="whitelist_title">Dozwolone aplikacje</string>
+    <string name="whitelist_hint">Zaznaczonych aplikacji można używać w trakcie zadania – nie zostaną zablokowane.</string>
+    <string name="whitelist_search">Szukaj aplikacji</string>
+    <string name="whitelist_always_allowed">Zawsze dozwolona (systemowa)</string>
+
+    <!-- Formularz zadania -->
+    <string name="task_form_title_new">Nowe zadanie</string>
+    <string name="task_form_title_edit">Edytuj zadanie</string>
+    <string name="task_name_label">Nazwa zadania</string>
+    <string name="task_description_label">Opis (opcjonalnie)</string>
+    <string name="task_date">Data zadania: %1$s</string>
+    <string name="date_today">Dziś</string>
+    <string name="date_tomorrow">Jutro</string>
+    <string name="date_calendar">Kalendarz</string>
+    <string name="time_start">Początek</string>
+    <string name="time_end">Koniec</string>
+    <string name="time_increase">+</string>
+    <string name="time_decrease">-</string>
+    <string name="time_separator">:</string>
+    <string name="duration_label">Czas trwania:</string>
+    <string name="duration_plus_30_min">+30 min</string>
+    <string name="duration_plus_1_hour">+1 godz.</string>
+    <string name="duration_plus_2_hours">+2 godz.</string>
+    <string name="priority_label">Priorytet</string>
+    <string name="priority_none">Brak priorytetu</string>
+    <string name="subtasks_header">Podzadania (%1$d)</string>
+    <string name="subtask_numbered">%1$d. %2$s</string>
+    <string name="subtask_placeholder">Wpisz podzadanie…</string>
+    <string name="subtask_add">Dodaj podzadanie</string>
+    <string name="subtask_delete">Usuń podzadanie</string>
+    <string name="task_add_button">Dodaj zadanie</string>
+    <string name="task_save_button">Zapisz zmiany</string>
+    <string name="error_name_empty">Uzupełnij nazwę zadania!</string>
+    <string name="error_end_before_start">Godzina zakończenia musi być późniejsza niż rozpoczęcia!</string>
+    <string name="error_no_priorities">Brak dostępnych priorytetów w bazie!</string>
+    <string name="error_task_collision">Czas zadania pokrywa się z innym zadaniem o wyższym lub równym priorytecie!</string>
+
+    <!-- Szczegóły zadania -->
+    <string name="details_description">Opis:</string>
+    <string name="details_no_description">Brak opisu</string>
+    <string name="details_term">Termin:</string>
+    <string name="details_from">Od: %1$s</string>
+    <string name="details_to">Do: %1$s</string>
+    <string name="details_priority">Priorytet:</string>
+    <string name="details_subtasks">Podzadania:</string>
+    <string name="details_no_subtasks">Brak podzadań</string>
+    <string name="details_subtask_done">✓ %1$s</string>
+    <string name="details_subtask_todo">○ %1$s</string>
+    <string name="delete_dialog_title">Usunąć zadanie?</string>
+    <string name="delete_dialog_text">Czy na pewno chcesz usunąć zadanie „%1$s”?</string>
+
+    <!-- Uprawnienia -->
+    <string name="permissions_title">Blokowanie rozpraszaczy</string>
+    <string name="permissions_all_granted">Wszystko gotowe – w trakcie zadań inne aplikacje będą blokowane.</string>
+    <string name="permissions_needed">Aby w trakcie zadania blokować inne aplikacje, aplikacja potrzebuje uprawnień:</string>
+    <string name="permission_usage_access">Dostęp do danych o użyciu</string>
+    <string name="permission_overlay">Wyświetlanie nad innymi aplikacjami</string>
+    <string name="permission_notifications">Powiadomienia</string>
+    <string name="permission_granted">Nadane</string>
+    <string name="permissions_done">Gotowe</string>
+    <string name="permissions_later">Później</string>
+
+    <!-- Serwis monitorujący i nakładka blokująca -->
+    <string name="monitor_channel_name">Monitorowanie zadań</string>
+    <string name="monitor_channel_description">Pilnuje, żebyś nie korzystał z innych aplikacji w trakcie zadania</string>
+    <string name="monitor_notification_title">Prokrastynoinator2000 czuwa</string>
+    <string name="monitor_notification_text">W trakcie zadania inne aplikacje będą blokowane</string>
+    <string name="overlay_title">Czas na zadanie!</string>
+    <string name="overlay_time_range">%1$s – %2$s</string>
+    <string name="overlay_message">Ta aplikacja jest zablokowana do końca zadania. Wróć do pracy!</string>
+    <string name="overlay_return_button">Wracam do zadania</string>
 </resources>

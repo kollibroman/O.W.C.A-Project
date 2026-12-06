@@ -41,11 +41,14 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.time.temporal.TemporalAdjusters
+import androidx.compose.ui.res.stringResource
+import com.example.antyprokrastynoinator_2000.R
+import androidx.compose.ui.res.stringArrayResource
 
-private val WeekSelectorBackground = NavyPrimary
-private val DayNames = listOf("Pn", "Wt", "Śr", "Cz", "Pt", "So", "Nd")
-private val ShortWeekFormat = DateTimeFormatter.ofPattern("dd.MM")
-private val FullWeekFormat = DateTimeFormatter.ofPattern("dd.MM.yyyy")
+private val WEEK_SELECTOR_BACKGROUND = NavyPrimary
+private val SHORT_WEEK_FORMAT = DateTimeFormatter.ofPattern("dd.MM")
+private val FULL_WEEK_FORMAT = DateTimeFormatter.ofPattern("dd.MM.yyyy")
+private const val DAYS_IN_WEEK = 7
 
 @Composable
 fun WeekSelector(
@@ -58,7 +61,7 @@ fun WeekSelector(
     var showWeekPicker by remember { mutableStateOf(false) }
 
     val weekStart = selectedDate.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
-    val weekEnd = weekStart.plusDays(6)
+    val weekEnd = weekStart.plusDays(DAYS_IN_WEEK - 1L)
 
     if (showWeekPicker) {
         WeekPickerDialog(
@@ -75,7 +78,7 @@ fun WeekSelector(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
-            .background(WeekSelectorBackground)
+            .background(WEEK_SELECTOR_BACKGROUND)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -85,12 +88,16 @@ fun WeekSelector(
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     tint = IceBlue,
-                    contentDescription = "Poprzedni tydzień"
+                    contentDescription = stringResource(R.string.week_previous)
                 )
             }
 
             Text(
-                text = "Tydzień: ${weekStart.format(ShortWeekFormat)} – ${weekEnd.format(FullWeekFormat)}",
+                text = stringResource(
+                    R.string.week_range,
+                    weekStart.format(SHORT_WEEK_FORMAT),
+                    weekEnd.format(FULL_WEEK_FORMAT)
+                ),
                 color = IceBlue,
                 modifier = Modifier
                     .weight(1f)
@@ -105,7 +112,7 @@ fun WeekSelector(
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                     tint = IceBlue,
-                    contentDescription = "Następny tydzień"
+                    contentDescription = stringResource(R.string.week_next)
                 )
             }
         }
@@ -127,6 +134,7 @@ private fun WeekDaysRow(
     leadingInset: Dp?
 ) {
     val today = LocalDate.now()
+    val dayNames = stringArrayResource(R.array.week_day_short_names)
     val dayShape = RoundedCornerShape(8.dp)
 
     Row(
@@ -134,7 +142,7 @@ private fun WeekDaysRow(
             .fillMaxWidth()
             .padding(start = leadingInset ?: 4.dp, end = if (leadingInset != null) 0.dp else 4.dp, bottom = 8.dp)
     ) {
-        for (i in 0..6) {
+        for (i in 0 until DAYS_IN_WEEK) {
             val day = weekStart.plusDays(i.toLong())
             val isSelected = day == selectedDate
             val textColor = if (isSelected) NavyPrimary else IceBlue
@@ -153,7 +161,7 @@ private fun WeekDaysRow(
                     .padding(vertical = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(text = DayNames[i], color = textColor, fontSize = 12.sp)
+                Text(text = dayNames[i], color = textColor, fontSize = 12.sp)
                 Text(
                     text = day.dayOfMonth.toString(),
                     color = textColor,
@@ -190,12 +198,12 @@ private fun WeekPickerDialog(
                     onDismiss()
                 }
             }) {
-                Text("Wybierz", color = NavyPrimary, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.action_choose), color = NavyPrimary, fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Anuluj", color = NavyPrimary)
+                Text(stringResource(R.string.action_cancel), color = NavyPrimary)
             }
         }
     ) {
@@ -203,7 +211,7 @@ private fun WeekPickerDialog(
             state = datePickerState,
             title = {
                 Text(
-                    text = "Wybierz dzień z tygodnia",
+                    text = stringResource(R.string.week_picker_title),
                     modifier = Modifier.padding(start = 24.dp, end = 12.dp, top = 16.dp)
                 )
             }

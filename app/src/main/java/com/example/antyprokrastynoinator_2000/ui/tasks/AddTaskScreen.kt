@@ -35,17 +35,20 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
+import androidx.compose.ui.res.stringResource
+import com.example.antyprokrastynoinator_2000.R
+import java.util.Locale
 
-private val DateOnlyFormat = DateTimeFormatter.ofPattern("dd.MM.yyyy")
+private val DATE_ONLY_FORMAT = DateTimeFormatter.ofPattern("dd.MM.yyyy")
+private const val MINUTE_STEP = 15
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddTaskScreen(
     priorities: List<Priority>,
-    taskToEdit: Task? = null,
-    externalError: String? = null,
-    onSaveTask: (Task) -> Unit,
-    modifier: Modifier = Modifier
+    onSaveTask: (Task) -> String?,
+    modifier: Modifier = Modifier,
+    taskToEdit: Task? = null
 ) {
     val defaultStart = remember {
         LocalDateTime.now().plusHours(1).withMinute(0).withSecond(0).withNano(0)
@@ -84,7 +87,10 @@ fun AddTaskScreen(
         mutableStateOf(taskToEdit?.priority ?: priorities.firstOrNull())
     }
 
-    var validationError by remember(externalError) { mutableStateOf(externalError) }
+    var validationError by remember { mutableStateOf<String?>(null) }
+    val errorNameEmpty = stringResource(R.string.error_name_empty)
+    val errorEndBeforeStart = stringResource(R.string.error_end_before_start)
+    val errorNoPriorities = stringResource(R.string.error_no_priorities)
 
     val inputColors = OutlinedTextFieldDefaults.colors(
         focusedContainerColor = IceBlueLight,
@@ -115,12 +121,12 @@ fun AddTaskScreen(
                     }
                     showDatePicker = false
                 }) {
-                    Text("Wybierz", color = NavyPrimary, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.action_choose), color = NavyPrimary, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDatePicker = false }) {
-                    Text("Anuluj", color = NavyPrimary)
+                    Text(stringResource(R.string.action_cancel), color = NavyPrimary)
                 }
             }
         ) {
@@ -142,7 +148,7 @@ fun AddTaskScreen(
                 name = it
                 validationError = null
             },
-            label = { Text("Nazwa zadania") },
+            label = { Text(stringResource(R.string.task_name_label)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
             colors = inputColors
@@ -151,7 +157,7 @@ fun AddTaskScreen(
         OutlinedTextField(
             value = description,
             onValueChange = { description = it },
-            label = { Text("Opis (opcjonalnie)") },
+            label = { Text(stringResource(R.string.task_description_label)) },
             modifier = Modifier
                 .fillMaxWidth()
                 .height(100.dp),
@@ -160,7 +166,7 @@ fun AddTaskScreen(
 
         // SEKCJA: DATA (bez kaskady okienek)
         Text(
-            text = "Data zadania: ${selectedDate.format(DateOnlyFormat)}",
+            text = stringResource(R.string.task_date, selectedDate.format(DATE_ONLY_FORMAT)),
             fontWeight = FontWeight.Bold,
             color = NavyPrimary,
             fontSize = 15.sp
@@ -174,13 +180,13 @@ fun AddTaskScreen(
             val tomorrow = today.plusDays(1)
 
             DateQuickButton(
-                label = "Dziś",
+                label = stringResource(R.string.date_today),
                 selected = selectedDate == today,
                 onClick = { selectedDate = today },
                 modifier = Modifier.weight(1f)
             )
             DateQuickButton(
-                label = "Jutro",
+                label = stringResource(R.string.date_tomorrow),
                 selected = selectedDate == tomorrow,
                 onClick = { selectedDate = tomorrow },
                 modifier = Modifier.weight(1f)
@@ -196,7 +202,7 @@ fun AddTaskScreen(
             ) {
                 Icon(Icons.Default.DateRange, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("Kalendarz", fontSize = 12.sp)
+                Text(stringResource(R.string.date_calendar), fontSize = 12.sp)
             }
         }
 
@@ -206,7 +212,7 @@ fun AddTaskScreen(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             InlineTimeStepper(
-                label = "Początek",
+                label = stringResource(R.string.time_start),
                 hour = startHour,
                 minute = startMinute,
                 onHourChange = { startHour = it; validationError = null },
@@ -214,7 +220,7 @@ fun AddTaskScreen(
                 modifier = Modifier.weight(1f)
             )
             InlineTimeStepper(
-                label = "Koniec",
+                label = stringResource(R.string.time_end),
                 hour = endHour,
                 minute = endMinute,
                 onHourChange = { endHour = it; validationError = null },
@@ -229,8 +235,12 @@ fun AddTaskScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Czas trwania:", color = NavyPrimary, fontSize = 13.sp, fontWeight = FontWeight.Medium)
-            listOf(30L to "+30 min", 60L to "+1 godz.", 120L to "+2 godz.").forEach { (mins, text) ->
+            Text(stringResource(R.string.duration_label), color = NavyPrimary, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+            listOf(
+                30L to R.string.duration_plus_30_min,
+                60L to R.string.duration_plus_1_hour,
+                120L to R.string.duration_plus_2_hours
+            ).forEach { (mins, textRes) ->
                 OutlinedButton(
                     onClick = {
                         val endTime = LocalTime.of(startHour, startMinute).plusMinutes(mins)
@@ -245,7 +255,7 @@ fun AddTaskScreen(
                         contentColor = NavyPrimary
                     )
                 ) {
-                    Text(text, fontSize = 12.sp)
+                    Text(stringResource(textRes), fontSize = 12.sp)
                 }
             }
         }
@@ -256,15 +266,15 @@ fun AddTaskScreen(
             onExpandedChange = { isDropdownExpanded = !isDropdownExpanded }
         ) {
             OutlinedTextField(
-                value = selectedPriority?.name ?: "Brak priorytetu",
+                value = selectedPriority?.name ?: stringResource(R.string.priority_none),
                 onValueChange = {},
                 readOnly = true,
-                label = { Text("Priorytet") },
+                label = { Text(stringResource(R.string.priority_label)) },
                 leadingIcon = selectedPriority?.let { p -> { ColorDot(p.color) } },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = isDropdownExpanded) },
                 colors = inputColors,
                 modifier = Modifier
-                    .menuAnchor()
+                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                     .fillMaxWidth()
             )
 
@@ -288,7 +298,7 @@ fun AddTaskScreen(
 
         // SEKCJA: PODZADANIA (jedno pole wpisywania + kompaktowa lista)
         Text(
-            text = "Podzadania (${miniTasks.size})",
+            text = stringResource(R.string.subtasks_header, miniTasks.size),
             fontSize = 15.sp,
             fontWeight = FontWeight.Bold,
             color = NavyPrimary
@@ -302,7 +312,7 @@ fun AddTaskScreen(
             OutlinedTextField(
                 value = newMiniTaskText,
                 onValueChange = { newMiniTaskText = it },
-                placeholder = { Text("Wpisz podzadanie...", color = NavyPrimary.copy(alpha = 0.6f)) },
+                placeholder = { Text(stringResource(R.string.subtask_placeholder), color = NavyPrimary.copy(alpha = 0.6f)) },
                 singleLine = true,
                 modifier = Modifier.weight(1f),
                 colors = inputColors
@@ -321,7 +331,7 @@ fun AddTaskScreen(
                     .clip(RoundedCornerShape(8.dp))
                     .background(NavyPrimary)
             ) {
-                Icon(Icons.Default.Add, contentDescription = "Dodaj podzadanie", tint = IceBlue)
+                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.subtask_add), tint = IceBlue)
             }
         }
 
@@ -341,7 +351,7 @@ fun AddTaskScreen(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            text = "${index + 1}. ${miniTask.name}",
+                            text = stringResource(R.string.subtask_numbered, index + 1, miniTask.name),
                             color = NavyPrimary,
                             fontSize = 14.sp,
                             modifier = Modifier.weight(1f)
@@ -349,7 +359,7 @@ fun AddTaskScreen(
                         IconButton(onClick = { miniTasks.removeAt(index) }) {
                             Icon(
                                 imageVector = Icons.Default.Delete,
-                                contentDescription = "Usuń podzadanie",
+                                contentDescription = stringResource(R.string.subtask_delete),
                                 tint = ErrorRed,
                                 modifier = Modifier.size(20.dp)
                             )
@@ -383,17 +393,17 @@ fun AddTaskScreen(
 
                 when {
                     name.isBlank() -> {
-                        validationError = "Uzupełnij nazwę zadania!"
+                        validationError = errorNameEmpty
                     }
                     !endDateTime.isAfter(startDateTime) -> {
-                        validationError = "Godzina zakończenia musi być późniejsza niż rozpoczęcia!"
+                        validationError = errorEndBeforeStart
                     }
                     selectedPriority == null -> {
-                        validationError = "Brak dostępnych priorytetów w bazie!"
+                        validationError = errorNoPriorities
                     }
                     else -> {
                         val savedTask = Task(
-                            id = taskToEdit?.id ?: System.currentTimeMillis().toInt(),
+                            id = taskToEdit?.id ?: 0,
                             taskName = name.trim(),
                             description = description.trim(),
                             miniTasks = miniTasks.toList(),
@@ -402,7 +412,7 @@ fun AddTaskScreen(
                             priority = selectedPriority!!,
                             isDone = taskToEdit?.isDone ?: false
                         )
-                        onSaveTask(savedTask)
+                        validationError = onSaveTask(savedTask)
                     }
                 }
             },
@@ -415,7 +425,7 @@ fun AddTaskScreen(
                 .height(52.dp)
         ) {
             Text(
-                text = if (taskToEdit == null) "Dodaj zadanie" else "Zapisz zmiany",
+                text = stringResource(if (taskToEdit == null) R.string.task_add_button else R.string.task_save_button),
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -480,10 +490,10 @@ private fun InlineTimeStepper(
                     onClick = { onHourChange((hour + 1) % 24) },
                     contentPadding = PaddingValues(0.dp),
                     modifier = Modifier.size(32.dp)
-                ) { Text("+", color = NavyPrimary, fontWeight = FontWeight.Bold, fontSize = 18.sp) }
+                ) { Text(stringResource(R.string.time_increase), color = NavyPrimary, fontWeight = FontWeight.Bold, fontSize = 18.sp) }
 
                 Text(
-                    text = String.format("%02d", hour),
+                    text = String.format(Locale.ROOT, "%02d", hour),
                     color = NavyPrimary,
                     fontWeight = FontWeight.Bold,
                     fontSize = 20.sp,
@@ -494,21 +504,21 @@ private fun InlineTimeStepper(
                     onClick = { onHourChange((hour + 23) % 24) },
                     contentPadding = PaddingValues(0.dp),
                     modifier = Modifier.size(32.dp)
-                ) { Text("-", color = NavyPrimary, fontWeight = FontWeight.Bold, fontSize = 18.sp) }
+                ) { Text(stringResource(R.string.time_decrease), color = NavyPrimary, fontWeight = FontWeight.Bold, fontSize = 18.sp) }
             }
 
-            Text(":", color = NavyPrimary, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.padding(horizontal = 4.dp))
+            Text(stringResource(R.string.time_separator), color = NavyPrimary, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.padding(horizontal = 4.dp))
 
             // Minuty (co 15 min)
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 TextButton(
-                    onClick = { onMinuteChange((minute + 15) % 60) },
+                    onClick = { onMinuteChange((minute + MINUTE_STEP) % 60) },
                     contentPadding = PaddingValues(0.dp),
                     modifier = Modifier.size(32.dp)
-                ) { Text("+", color = NavyPrimary, fontWeight = FontWeight.Bold, fontSize = 18.sp) }
+                ) { Text(stringResource(R.string.time_increase), color = NavyPrimary, fontWeight = FontWeight.Bold, fontSize = 18.sp) }
 
                 Text(
-                    text = String.format("%02d", minute),
+                    text = String.format(Locale.ROOT, "%02d", minute),
                     color = NavyPrimary,
                     fontWeight = FontWeight.Bold,
                     fontSize = 20.sp,
@@ -516,10 +526,10 @@ private fun InlineTimeStepper(
                 )
 
                 TextButton(
-                    onClick = { onMinuteChange((minute + 45) % 60) },
+                    onClick = { onMinuteChange((minute + 60 - MINUTE_STEP) % 60) },
                     contentPadding = PaddingValues(0.dp),
                     modifier = Modifier.size(32.dp)
-                ) { Text("-", color = NavyPrimary, fontWeight = FontWeight.Bold, fontSize = 18.sp) }
+                ) { Text(stringResource(R.string.time_decrease), color = NavyPrimary, fontWeight = FontWeight.Bold, fontSize = 18.sp) }
             }
         }
     }

@@ -51,6 +51,10 @@ import com.example.antyprokrastynoinator_2000.ui.theme.IceBlueLight
 import com.example.antyprokrastynoinator_2000.ui.theme.NavyPrimary
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import androidx.compose.ui.res.stringResource
+import com.example.antyprokrastynoinator_2000.R
+
+private const val APP_ICON_SIZE_PX = 96
 
 @Composable
 fun WhitelistScreen(
@@ -73,14 +77,14 @@ fun WhitelistScreen(
             .padding(16.dp)
     ) {
         AppHeader(
-            title = "Dozwolone aplikacje",
+            title = stringResource(R.string.whitelist_title),
             navigationIcon = Icons.AutoMirrored.Filled.ArrowBack,
-            navigationDescription = "Wróć",
+            navigationDescription = stringResource(R.string.action_back),
             onNavigationClick = onBack
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            text = "Zaznaczonych aplikacji można używać w trakcie zadania – nie zostaną zablokowane.",
+            text = stringResource(R.string.whitelist_hint),
             color = NavyPrimary,
             fontSize = 13.sp
         )
@@ -88,7 +92,7 @@ fun WhitelistScreen(
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
-            placeholder = { Text("Szukaj aplikacji", color = NavyPrimary.copy(alpha = 0.6f)) },
+            placeholder = { Text(stringResource(R.string.whitelist_search), color = NavyPrimary.copy(alpha = 0.6f)) },
             leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null, tint = NavyPrimary) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
@@ -141,7 +145,7 @@ fun WhitelistScreen(
 @Composable
 private fun AppRow(app: InstalledApp, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
     val icon = remember(app.packageName) {
-        app.icon?.let { runCatching { it.toBitmap(96, 96).asImageBitmap() }.getOrNull() }
+        app.icon?.let { runCatching { it.toBitmap(APP_ICON_SIZE_PX, APP_ICON_SIZE_PX).asImageBitmap() }.getOrNull() }
     }
     Row(
         modifier = Modifier
@@ -165,7 +169,7 @@ private fun AppRow(app: InstalledApp, checked: Boolean, onCheckedChange: (Boolea
                 overflow = TextOverflow.Ellipsis
             )
             if (app.alwaysAllowed) {
-                Text("Zawsze dozwolona (systemowa)", color = NavyPrimary.copy(alpha = 0.7f), fontSize = 12.sp)
+                Text(stringResource(R.string.whitelist_always_allowed), color = NavyPrimary.copy(alpha = 0.7f), fontSize = 12.sp)
             }
         }
         Switch(

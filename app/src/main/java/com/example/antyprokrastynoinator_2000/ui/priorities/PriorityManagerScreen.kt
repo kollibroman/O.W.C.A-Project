@@ -67,6 +67,10 @@ import com.example.antyprokrastynoinator_2000.utils.parseColorString
 import com.example.antyprokrastynoinator_2000.utils.readableContentColor
 import com.example.antyprokrastynoinator_2000.utils.toColorString
 import com.example.antyprokrastynoinator_2000.viewmodel.PriorityDeleteResult
+import androidx.compose.ui.res.stringResource
+import com.example.antyprokrastynoinator_2000.R
+
+private const val PALETTE_COLUMNS = 8
 
 @Composable
 fun PriorityManagerScreen(
@@ -80,7 +84,7 @@ fun PriorityManagerScreen(
     // null = zamknięty, id 0 = nowy priorytet
     var editing by remember { mutableStateOf<Priority?>(null) }
     var toDelete by remember { mutableStateOf<Priority?>(null) }
-    var message by remember { mutableStateOf<String?>(null) }
+    var deleteError by remember { mutableStateOf<PriorityDeleteResult?>(null) }
 
     Column(
         modifier = Modifier
@@ -89,14 +93,14 @@ fun PriorityManagerScreen(
             .padding(16.dp)
     ) {
         AppHeader(
-            title = "Priorytety",
+            title = stringResource(R.string.priorities_title),
             navigationIcon = Icons.AutoMirrored.Filled.ArrowBack,
-            navigationDescription = "Wróć",
+            navigationDescription = stringResource(R.string.action_back),
             onNavigationClick = onBack
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            text = "Kolejność = ważność (najważniejszy na górze). Zadanie nie może nachodzić na zadanie o tym samym lub ważniejszym priorytecie.",
+            text = stringResource(R.string.priorities_hint),
             color = NavyPrimary,
             fontSize = 13.sp
         )
@@ -132,7 +136,7 @@ fun PriorityManagerScreen(
         ) {
             Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(6.dp))
-            Text("Nowy priorytet", fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.priorities_new), fontWeight = FontWeight.Bold)
         }
     }
 
@@ -151,34 +155,33 @@ fun PriorityManagerScreen(
         AlertDialog(
             onDismissRequest = { toDelete = null },
             containerColor = IceBlueLight,
-            title = { Text("Usunąć priorytet?", color = NavyPrimary, fontWeight = FontWeight.Bold) },
-            text = { Text("Czy na pewno chcesz usunąć priorytet \"${priority.name}\"?", color = NavyPrimary) },
+            title = { Text(stringResource(R.string.priorities_delete_title), color = NavyPrimary, fontWeight = FontWeight.Bold) },
+            text = { Text(stringResource(R.string.priorities_delete_text, priority.name), color = NavyPrimary) },
             confirmButton = {
                 TextButton(onClick = {
-                    message = when (val result = onDelete(priority.id)) {
-                        PriorityDeleteResult.Deleted -> null
-                        PriorityDeleteResult.LastPriority -> "Musi zostać przynajmniej jeden priorytet."
-                        is PriorityDeleteResult.InUse ->
-                            "Tego priorytetu używa zadań: ${result.taskCount}. Zmień im priorytet albo je usuń, zanim usuniesz priorytet."
-                    }
+                    deleteError = onDelete(priority.id).takeIf { it != PriorityDeleteResult.Deleted }
                     toDelete = null
-                }) { Text("Usuń", color = ErrorRed, fontWeight = FontWeight.Bold) }
+                }) { Text(stringResource(R.string.action_delete), color = ErrorRed, fontWeight = FontWeight.Bold) }
             },
             dismissButton = {
-                TextButton(onClick = { toDelete = null }) { Text("Anuluj", color = NavyPrimary) }
+                TextButton(onClick = { toDelete = null }) { Text(stringResource(R.string.action_cancel), color = NavyPrimary) }
             }
         )
     }
 
-    message?.let { text ->
+    deleteError?.let { result ->
+        val text = when (result) {
+            is PriorityDeleteResult.InUse -> stringResource(R.string.priorities_in_use, result.taskCount)
+            else -> stringResource(R.string.priorities_last_one)
+        }
         AlertDialog(
-            onDismissRequest = { message = null },
+            onDismissRequest = { deleteError = null },
             containerColor = IceBlueLight,
-            title = { Text("Nie można usunąć", color = NavyPrimary, fontWeight = FontWeight.Bold) },
+            title = { Text(stringResource(R.string.priorities_cannot_delete), color = NavyPrimary, fontWeight = FontWeight.Bold) },
             text = { Text(text, color = NavyPrimary) },
             confirmButton = {
-                TextButton(onClick = { message = null }) {
-                    Text("OK", color = NavyPrimary, fontWeight = FontWeight.Bold)
+                TextButton(onClick = { deleteError = null }) {
+                    Text(stringResource(R.string.action_ok), color = NavyPrimary, fontWeight = FontWeight.Bold)
                 }
             }
         )
@@ -206,26 +209,26 @@ private fun PriorityRow(
             verticalAlignment = Alignment.CenterVertically
         ) {
             // Podgląd, jak priorytet wygląda na kafelku zadania.
-            PriorityChip(priority.name.ifBlank { "?" }, priority.color, Modifier.weight(1f))
+            PriorityChip(priority.name.ifBlank { stringResource(R.string.priorities_unnamed) }, priority.color, Modifier.weight(1f))
             Spacer(Modifier.width(8.dp))
             Text(
-                text = if (priority.alarmOn) "blokuje" else "bez blokady",
+                text = stringResource(if (priority.alarmOn) R.string.priorities_blocks else R.string.priorities_no_block),
                 color = NavyPrimary.copy(alpha = 0.75f),
                 fontSize = 11.sp
             )
             Column {
                 IconButton(onClick = onMoveUp, enabled = canMoveUp, modifier = Modifier.size(28.dp)) {
-                    Icon(Icons.Filled.KeyboardArrowUp, contentDescription = "Ważniejszy", tint = NavyPrimary.copy(alpha = if (canMoveUp) 1f else 0.3f))
+                    Icon(Icons.Filled.KeyboardArrowUp, contentDescription = stringResource(R.string.priorities_more_important), tint = NavyPrimary.copy(alpha = if (canMoveUp) 1f else 0.3f))
                 }
                 IconButton(onClick = onMoveDown, enabled = canMoveDown, modifier = Modifier.size(28.dp)) {
-                    Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "Mniej ważny", tint = NavyPrimary.copy(alpha = if (canMoveDown) 1f else 0.3f))
+                    Icon(Icons.Filled.KeyboardArrowDown, contentDescription = stringResource(R.string.priorities_less_important), tint = NavyPrimary.copy(alpha = if (canMoveDown) 1f else 0.3f))
                 }
             }
             IconButton(onClick = onEdit) {
-                Icon(Icons.Filled.Edit, contentDescription = "Edytuj", tint = NavyPrimary)
+                Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.action_edit), tint = NavyPrimary)
             }
             IconButton(onClick = onDelete) {
-                Icon(Icons.Filled.Delete, contentDescription = "Usuń", tint = ErrorRed)
+                Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.action_delete), tint = ErrorRed)
             }
         }
     }
@@ -257,6 +260,7 @@ private fun PriorityEditorDialog(
     var hexText by remember { mutableStateOf(initial.color.toColorString().takeLast(6)) }
     var alarmOn by remember { mutableStateOf(initial.alarmOn) }
     var error by remember { mutableStateOf<String?>(null) }
+    val nameError = stringResource(R.string.priorities_error_name)
 
     val inputColors = OutlinedTextFieldDefaults.colors(
         focusedContainerColor = Color.White,
@@ -274,7 +278,7 @@ private fun PriorityEditorDialog(
         containerColor = IceBlueLight,
         title = {
             Text(
-                if (initial.id == 0) "Nowy priorytet" else "Edytuj priorytet",
+                stringResource(if (initial.id == 0) R.string.priorities_new else R.string.priorities_edit),
                 color = NavyPrimary,
                 fontWeight = FontWeight.Bold
             )
@@ -287,14 +291,14 @@ private fun PriorityEditorDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it; error = null },
-                    label = { Text("Nazwa") },
+                    label = { Text(stringResource(R.string.priorities_name)) },
                     singleLine = true,
                     colors = inputColors,
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                Text("Kolor", color = NavyPrimary, fontWeight = FontWeight.Bold)
-                PriorityPalette.chunked(8).forEach { rowColors ->
+                Text(stringResource(R.string.priorities_color), color = NavyPrimary, fontWeight = FontWeight.Bold)
+                PriorityPalette.chunked(PALETTE_COLUMNS).forEach { rowColors ->
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         rowColors.forEach { swatch ->
                             val selected = swatch == color
@@ -318,7 +322,7 @@ private fun PriorityEditorDialog(
                                 if (selected) {
                                     Icon(
                                         Icons.Filled.Check,
-                                        contentDescription = "Wybrany",
+                                        contentDescription = stringResource(R.string.priorities_selected),
                                         tint = readableContentColor(swatch),
                                         modifier = Modifier.size(16.dp)
                                     )
@@ -337,21 +341,21 @@ private fun PriorityEditorDialog(
                             color = parseColorString(cleaned)
                         }
                     },
-                    label = { Text("Własny kolor (HEX)") },
-                    prefix = { Text("#", color = NavyPrimary) },
+                    label = { Text(stringResource(R.string.priorities_custom_color)) },
+                    prefix = { Text(stringResource(R.string.priorities_hex_prefix), color = NavyPrimary) },
                     singleLine = true,
                     colors = inputColors,
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                Text("Podgląd", color = NavyPrimary, fontWeight = FontWeight.Bold)
-                PriorityChip(name.ifBlank { "Przykładowe zadanie" }, color, Modifier.fillMaxWidth())
+                Text(stringResource(R.string.priorities_preview), color = NavyPrimary, fontWeight = FontWeight.Bold)
+                PriorityChip(name.ifBlank { stringResource(R.string.priorities_preview_sample) }, color, Modifier.fillMaxWidth())
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Blokuj aplikacje", color = NavyPrimary, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.priorities_block_apps), color = NavyPrimary, fontWeight = FontWeight.Bold)
                         Text(
-                            "W trakcie zadań z tym priorytetem inne aplikacje będą blokowane",
+                            stringResource(R.string.priorities_block_apps_hint),
                             color = NavyPrimary.copy(alpha = 0.75f),
                             fontSize = 12.sp
                         )
@@ -375,14 +379,14 @@ private fun PriorityEditorDialog(
         confirmButton = {
             TextButton(onClick = {
                 if (name.isBlank()) {
-                    error = "Podaj nazwę priorytetu"
+                    error = nameError
                 } else {
                     onSave(initial.copy(name = name.trim(), color = color, alarmOn = alarmOn))
                 }
-            }) { Text("Zapisz", color = NavyPrimary, fontWeight = FontWeight.Bold) }
+            }) { Text(stringResource(R.string.action_save), color = NavyPrimary, fontWeight = FontWeight.Bold) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Anuluj", color = NavyPrimary) }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel), color = NavyPrimary) }
         }
     )
 }

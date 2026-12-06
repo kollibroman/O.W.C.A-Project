@@ -5,6 +5,8 @@ import android.app.usage.UsageStatsManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.pm.ResolveInfo
+import android.os.Build
 import android.telecom.TelecomManager
 
 class ForegroundAppDetector(context: Context) {
@@ -20,8 +22,7 @@ class ForegroundAppDetector(context: Context) {
         val event = UsageEvents.Event()
         while (events.hasNextEvent()) {
             events.getNextEvent(event)
-            @Suppress("DEPRECATION")
-            if (event.eventType == UsageEvents.Event.MOVE_TO_FOREGROUND) {
+            if (event.eventType == FOREGROUND_EVENT) {
                 currentPackage = event.packageName
             }
         }
@@ -33,11 +34,18 @@ class ForegroundAppDetector(context: Context) {
         private const val INITIAL_LOOKBACK_MS = 10 * 60 * 1000L
         private const val OVERLAP_MS = 2_000L
 
+        private val FOREGROUND_EVENT =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                UsageEvents.Event.ACTIVITY_RESUMED
+            } else {
+                @Suppress("DEPRECATION")
+                UsageEvents.Event.MOVE_TO_FOREGROUND
+            }
+
         fun allowedPackages(context: Context): Set<String> {
             val pm = context.packageManager
             val homeIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
-            @Suppress("DEPRECATION")
-            val launchers = pm.queryIntentActivities(homeIntent, PackageManager.MATCH_DEFAULT_ONLY)
+            val launchers = queryActivities(pm, homeIntent, PackageManager.MATCH_DEFAULT_ONLY)
                 .map { it.activityInfo.packageName }
             val dialer = context.getSystemService(TelecomManager::class.java)?.defaultDialerPackage
 
@@ -49,5 +57,13 @@ class ForegroundAppDetector(context: Context) {
                 dialer?.let { add(it) }
             }
         }
+
+        fun queryActivities(pm: PackageManager, intent: Intent, flags: Int): List<ResolveInfo> =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                pm.queryIntentActivities(intent, PackageManager.ResolveInfoFlags.of(flags.toLong()))
+            } else {
+                @Suppress("DEPRECATION")
+                pm.queryIntentActivities(intent, flags)
+            }
     }
 }

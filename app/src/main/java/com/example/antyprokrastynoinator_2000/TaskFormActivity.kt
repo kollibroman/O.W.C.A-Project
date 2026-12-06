@@ -18,13 +18,12 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.antyprokrastynoinator_2000.data.Database
 import com.example.antyprokrastynoinator_2000.ui.tasks.AddTaskScreen
 import com.example.antyprokrastynoinator_2000.ui.theme.Antyprokrastynoinator_2000Theme
 import com.example.antyprokrastynoinator_2000.ui.theme.IceBlue
@@ -33,6 +32,8 @@ import com.example.antyprokrastynoinator_2000.ui.theme.NavyPrimary
 import com.example.antyprokrastynoinator_2000.viewmodel.CalendarViewModel
 
 class TaskFormActivity : ComponentActivity() {
+
+    private val database by lazy { Database(applicationContext) }
 
     companion object {
         const val EXTRA_TASK_ID = "extra_task_id"
@@ -56,8 +57,6 @@ class TaskFormActivity : ComponentActivity() {
 
         setContent {
             Antyprokrastynoinator_2000Theme {
-                val context = LocalContext.current
-                val database = remember { Database(context) }
                 val calendarViewModel: CalendarViewModel = viewModel(
                     factory = CalendarViewModelFactory(database)
                 )
@@ -68,8 +67,6 @@ class TaskFormActivity : ComponentActivity() {
                     if (editingTaskId != -1) taskList.find { it.id == editingTaskId } else null
                 }
 
-                var errorMessage by remember { mutableStateOf<String?>(null) }
-
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
                     containerColor = IceBlue,
@@ -77,7 +74,10 @@ class TaskFormActivity : ComponentActivity() {
                         TopAppBar(
                             title = {
                                 Text(
-                                    text = if (editingTaskId == -1) "Nowe zadanie" else "Edytuj zadanie",
+                                    text = stringResource(
+                                        if (editingTaskId == -1) R.string.task_form_title_new
+                                        else R.string.task_form_title_edit
+                                    ),
                                     fontWeight = FontWeight.Bold
                                 )
                             },
@@ -85,7 +85,7 @@ class TaskFormActivity : ComponentActivity() {
                                 IconButton(onClick = { finish() }) {
                                     Icon(
                                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                        contentDescription = "Wróć"
+                                        contentDescription = stringResource(R.string.action_back)
                                     )
                                 }
                             },
@@ -101,7 +101,6 @@ class TaskFormActivity : ComponentActivity() {
                         modifier = Modifier.padding(innerPadding),
                         priorities = priorityList,
                         taskToEdit = taskToEdit,
-                        externalError = errorMessage,
                         onSaveTask = { savedTask ->
                             val success = if (taskToEdit != null) {
                                 calendarViewModel.updateTask(savedTask)
@@ -115,8 +114,9 @@ class TaskFormActivity : ComponentActivity() {
                                     Intent().putExtra(EXTRA_TASK_CREATED, taskToEdit == null)
                                 )
                                 finish()
+                                null
                             } else {
-                                errorMessage = "Czas zadania pokrywa się z innym zadaniem o wyższym lub równym priorytecie!"
+                                getString(R.string.error_task_collision)
                             }
                         }
                     )

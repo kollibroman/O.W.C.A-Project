@@ -25,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -36,6 +37,7 @@ import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import com.example.antyprokrastynoinator_2000.R
 import com.example.antyprokrastynoinator_2000.model.Task
 import com.example.antyprokrastynoinator_2000.ui.theme.disableForceDark
 import java.time.format.DateTimeFormatter
@@ -50,8 +52,6 @@ class BlockingOverlay(
     private val currentTask = mutableStateOf<Task?>(null)
     private var view: ComposeView? = null
     private var lifecycleOwner: OverlayLifecycleOwner? = null
-
-    val isShowing: Boolean get() = view != null
 
     fun show(task: Task) {
         currentTask.value = task
@@ -88,7 +88,8 @@ class BlockingOverlay(
     }
 }
 
-private val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
+private val TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm")
+private val BLOCKING_RED = Color(0xFFB71C1C)
 
 @Composable
 private fun BlockingScreen(task: Task, onReturnToTask: () -> Unit) {
@@ -96,7 +97,7 @@ private fun BlockingScreen(task: Task, onReturnToTask: () -> Unit) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color(0xFFB71C1C))
+                .background(BLOCKING_RED)
                 .padding(32.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
@@ -109,7 +110,7 @@ private fun BlockingScreen(task: Task, onReturnToTask: () -> Unit) {
             )
             Spacer(Modifier.height(24.dp))
             Text(
-                text = "Czas na zadanie!",
+                text = stringResource(R.string.overlay_title),
                 color = Color.White,
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold
@@ -122,13 +123,17 @@ private fun BlockingScreen(task: Task, onReturnToTask: () -> Unit) {
                 textAlign = TextAlign.Center
             )
             Text(
-                text = "${task.start.format(timeFormatter)} – ${task.end.format(timeFormatter)}",
+                text = stringResource(
+                    R.string.overlay_time_range,
+                    task.start.format(TIME_FORMAT),
+                    task.end.format(TIME_FORMAT)
+                ),
                 color = Color.White.copy(alpha = 0.8f),
                 fontSize = 16.sp
             )
             Spacer(Modifier.height(24.dp))
             Text(
-                text = "Ta aplikacja jest zablokowana do końca zadania. Wróć do pracy!",
+                text = stringResource(R.string.overlay_message),
                 color = Color.White,
                 fontSize = 16.sp,
                 textAlign = TextAlign.Center
@@ -138,11 +143,11 @@ private fun BlockingScreen(task: Task, onReturnToTask: () -> Unit) {
                 onClick = onReturnToTask,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color.White,
-                    contentColor = Color(0xFFB71C1C)
+                    contentColor = BLOCKING_RED
                 ),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Wracam do zadania", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.overlay_return_button), fontSize = 18.sp, fontWeight = FontWeight.Bold)
             }
         }
     }

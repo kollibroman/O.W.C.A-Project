@@ -23,6 +23,9 @@ import com.example.antyprokrastynoinator_2000.ui.theme.IceBlue
 import com.example.antyprokrastynoinator_2000.ui.theme.IceBlueLight
 import com.example.antyprokrastynoinator_2000.ui.theme.NavyPrimary
 import com.example.antyprokrastynoinator_2000.ui.theme.SuccessGreen
+import androidx.compose.ui.res.stringResource
+import com.example.antyprokrastynoinator_2000.R
+import androidx.compose.ui.text.style.TextAlign
 
 data class PermissionState(
     val hasUsageAccess: Boolean,
@@ -45,27 +48,25 @@ fun PermissionsDialog(
         onDismissRequest = onDismiss,
         containerColor = IceBlueLight,
         title = {
-            Text("Blokowanie rozpraszaczy", color = NavyPrimary, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.permissions_title), color = NavyPrimary, fontWeight = FontWeight.Bold)
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    text = if (state.allGranted) {
-                        "Wszystko gotowe – w trakcie zadań inne aplikacje będą blokowane."
-                    } else {
-                        "Aby w trakcie zadania blokować inne aplikacje, aplikacja potrzebuje uprawnień:"
-                    },
+                    text = stringResource(
+                        if (state.allGranted) R.string.permissions_all_granted else R.string.permissions_needed
+                    ),
                     color = NavyPrimary
                 )
-                PermissionRow("Dostęp do danych o użyciu", state.hasUsageAccess, onGrantUsageAccess)
-                PermissionRow("Wyświetlanie nad innymi aplikacjami", state.canDrawOverlays, onGrantOverlay)
-                PermissionRow("Powiadomienia", state.hasNotifications, onGrantNotifications)
+                PermissionRow(stringResource(R.string.permission_usage_access), state.hasUsageAccess, onGrantUsageAccess)
+                PermissionRow(stringResource(R.string.permission_overlay), state.canDrawOverlays, onGrantOverlay)
+                PermissionRow(stringResource(R.string.permission_notifications), state.hasNotifications, onGrantNotifications)
             }
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
                 Text(
-                    if (state.allGranted) "Gotowe" else "Później",
+                    stringResource(if (state.allGranted) R.string.permissions_done else R.string.permissions_later),
                     color = NavyPrimary,
                     fontWeight = FontWeight.Bold
                 )
@@ -78,7 +79,7 @@ fun PermissionsDialog(
 private fun PermissionRow(label: String, granted: Boolean, onGrant: () -> Unit) {
     if (granted) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Filled.CheckCircle, contentDescription = "Nadane", tint = SuccessGreen)
+            Icon(Icons.Filled.CheckCircle, contentDescription = stringResource(R.string.permission_granted), tint = SuccessGreen)
             Spacer(Modifier.width(8.dp))
             Text(label, color = NavyPrimary)
         }
@@ -87,6 +88,6 @@ private fun PermissionRow(label: String, granted: Boolean, onGrant: () -> Unit) 
             onClick = onGrant,
             colors = ButtonDefaults.buttonColors(containerColor = NavyPrimary, contentColor = IceBlue),
             modifier = Modifier.fillMaxWidth()
-        ) { Text(label, fontWeight = FontWeight.Bold) }
+        ) { Text(label, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center) }
     }
 }

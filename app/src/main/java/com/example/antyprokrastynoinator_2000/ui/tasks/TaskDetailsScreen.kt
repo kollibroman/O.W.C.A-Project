@@ -19,6 +19,8 @@ import com.example.antyprokrastynoinator_2000.ui.theme.IceBlueLight
 import com.example.antyprokrastynoinator_2000.ui.theme.NavyPrimary
 import com.example.antyprokrastynoinator_2000.utils.formatForTask
 import com.example.antyprokrastynoinator_2000.utils.readableContentColor
+import androidx.compose.ui.res.stringResource
+import com.example.antyprokrastynoinator_2000.R
 
 @Composable
 fun TaskDetailsScreen(
@@ -46,22 +48,22 @@ fun TaskDetailsScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        Text("Opis:", fontWeight = FontWeight.Bold, color = NavyPrimary)
+        Text(stringResource(R.string.details_description), fontWeight = FontWeight.Bold, color = NavyPrimary)
         Text(
-            text = task.description.ifBlank { "Brak opisu" },
+            text = task.description.ifBlank { stringResource(R.string.details_no_description) },
             fontSize = 16.sp,
             color = NavyPrimary
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        Text("Termin:", fontWeight = FontWeight.Bold, color = NavyPrimary)
-        Text("Od: ${task.start.formatForTask()}", color = NavyPrimary)
-        Text("Do: ${task.end.formatForTask()}", color = NavyPrimary)
+        Text(stringResource(R.string.details_term), fontWeight = FontWeight.Bold, color = NavyPrimary)
+        Text(stringResource(R.string.details_from, task.start.formatForTask()), color = NavyPrimary)
+        Text(stringResource(R.string.details_to, task.end.formatForTask()), color = NavyPrimary)
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        Text("Priorytet:", fontWeight = FontWeight.Bold, color = NavyPrimary)
+        Text(stringResource(R.string.details_priority), fontWeight = FontWeight.Bold, color = NavyPrimary)
         Text(
             text = task.priority.name,
             color = readableContentColor(task.priority.color),
@@ -75,14 +77,17 @@ fun TaskDetailsScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        Text("Podzadania:", fontWeight = FontWeight.Bold, color = NavyPrimary)
+        Text(stringResource(R.string.details_subtasks), fontWeight = FontWeight.Bold, color = NavyPrimary)
 
         if (task.miniTasks.isEmpty()) {
-            Text("Brak podzadań", color = NavyPrimary)
+            Text(stringResource(R.string.details_no_subtasks), color = NavyPrimary)
         } else {
             task.miniTasks.forEach { miniTask ->
                 Text(
-                    text = "${if (miniTask.done) "✓" else "○"} ${miniTask.name}",
+                    text = stringResource(
+                        if (miniTask.done) R.string.details_subtask_done else R.string.details_subtask_todo,
+                        miniTask.name
+                    ),
                     color = NavyPrimary
                 )
             }
@@ -102,7 +107,7 @@ fun TaskDetailsScreen(
                     contentColor = NavyPrimary
                 )
             ) {
-                Text("Wróć", fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.action_back), fontWeight = FontWeight.Bold)
             }
 
             Button(
@@ -112,7 +117,7 @@ fun TaskDetailsScreen(
                     contentColor = IceBlue
                 )
             ) {
-                Text("Edytuj", fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.action_edit), fontWeight = FontWeight.Bold)
             }
 
             Button(
@@ -122,7 +127,7 @@ fun TaskDetailsScreen(
                     contentColor = Color.White
                 )
             ) {
-                Text("Usuń", fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.action_delete), fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -132,19 +137,19 @@ fun TaskDetailsScreen(
             onDismissRequest = { showDeleteConfirmation = false },
             containerColor = IceBlueLight,
             title = {
-                Text("Usunąć zadanie?", color = NavyPrimary, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.delete_dialog_title), color = NavyPrimary, fontWeight = FontWeight.Bold)
             },
             text = {
-                Text("Czy na pewno chcesz usunąć zadanie \"${task.taskName}\"?", color = NavyPrimary)
+                Text(stringResource(R.string.delete_dialog_text, task.taskName), color = NavyPrimary)
             },
             confirmButton = {
                 TextButton(onClick = onDeleteClick) {
-                    Text("Usuń", color = ErrorRed, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.action_delete), color = ErrorRed, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteConfirmation = false }) {
-                    Text("Anuluj", color = NavyPrimary)
+                    Text(stringResource(R.string.action_cancel), color = NavyPrimary)
                 }
             }
         )

@@ -39,10 +39,12 @@ import java.time.LocalDate
 import java.time.format.TextStyle
 import java.time.temporal.TemporalAdjusters
 import java.util.Locale
+import androidx.compose.ui.res.stringResource
+import com.example.antyprokrastynoinator_2000.R
+import androidx.compose.ui.res.stringArrayResource
 
-private val PolishLocale = Locale.forLanguageTag("pl-PL")
-private val DayNames = listOf("Pn", "Wt", "Śr", "Cz", "Pt", "So", "Nd")
-private const val MaxChipsPerDay = 3
+private val POLISH_LOCALE = Locale.forLanguageTag("pl-PL")
+private const val MAX_CHIPS_PER_DAY = 3
 
 @Composable
 fun ColumnScope.MonthView(
@@ -60,8 +62,10 @@ fun ColumnScope.MonthView(
         .map { weekStart -> (0L..6L).map { weekStart.plusDays(it) } }
         .toList()
 
-    val monthTitle = monthStart.month.getDisplayName(TextStyle.FULL_STANDALONE, PolishLocale)
-        .replaceFirstChar { it.titlecase(PolishLocale) } + " " + monthStart.year
+    val monthName = monthStart.month.getDisplayName(TextStyle.FULL_STANDALONE, POLISH_LOCALE)
+        .replaceFirstChar { it.titlecase(POLISH_LOCALE) }
+    val monthTitle = stringResource(R.string.month_title, monthName, monthStart.year)
+    val dayNames = stringArrayResource(R.array.week_day_short_names)
 
     // NAGŁÓWEK MIESIĄCA
     Column(
@@ -72,7 +76,7 @@ fun ColumnScope.MonthView(
     ) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { onDateChange(selectedDate.minusMonths(1)) }) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, tint = IceBlue, contentDescription = "Poprzedni miesiąc")
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, tint = IceBlue, contentDescription = stringResource(R.string.calendar_previous_month))
             }
             Text(
                 text = monthTitle,
@@ -86,13 +90,13 @@ fun ColumnScope.MonthView(
                     .padding(vertical = 8.dp)
             )
             IconButton(onClick = { onDateChange(selectedDate.plusMonths(1)) }) {
-                Icon(Icons.AutoMirrored.Filled.ArrowForward, tint = IceBlue, contentDescription = "Następny miesiąc")
+                Icon(Icons.AutoMirrored.Filled.ArrowForward, tint = IceBlue, contentDescription = stringResource(R.string.calendar_next_month))
             }
         }
         Row(modifier = Modifier
             .fillMaxWidth()
             .padding(bottom = 6.dp)) {
-            DayNames.forEach { name ->
+            dayNames.forEach { name ->
                 Text(
                     text = name,
                     color = IceBlue,
@@ -170,7 +174,7 @@ private fun MonthDayCell(
                 .background(if (isToday) NavyPrimary else Color.Transparent)
                 .padding(horizontal = 4.dp)
         )
-        tasks.take(MaxChipsPerDay).forEach { task ->
+        tasks.take(MAX_CHIPS_PER_DAY).forEach { task ->
             Text(
                 text = task.taskName,
                 color = readableContentColor(task.priority.color),
@@ -185,9 +189,9 @@ private fun MonthDayCell(
                     .padding(horizontal = 2.dp)
             )
         }
-        if (tasks.size > MaxChipsPerDay) {
+        if (tasks.size > MAX_CHIPS_PER_DAY) {
             Text(
-                text = "+${tasks.size - MaxChipsPerDay}",
+                text = stringResource(R.string.calendar_more_tasks, tasks.size - MAX_CHIPS_PER_DAY),
                 color = NavyPrimary,
                 fontSize = 9.sp,
                 lineHeight = 10.sp,

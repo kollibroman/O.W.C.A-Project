@@ -35,6 +35,8 @@ import com.example.antyprokrastynoinator_2000.ui.theme.IceBlue
 import com.example.antyprokrastynoinator_2000.ui.theme.IceBlueLight
 import com.example.antyprokrastynoinator_2000.ui.theme.NavyPrimary
 import java.time.LocalDate
+import androidx.compose.ui.res.stringResource
+import com.example.antyprokrastynoinator_2000.R
 
 @Composable
 fun CalendarScreen(
@@ -60,9 +62,9 @@ fun CalendarScreen(
             .padding(16.dp)
     ) {
         AppHeader(
-            title = "Prokrastynoinator2000",
+            title = stringResource(R.string.app_title),
             navigationIcon = Icons.Filled.Menu,
-            navigationDescription = "Otwórz menu",
+            navigationDescription = stringResource(R.string.action_open_menu),
             onNavigationClick = onMenuClick
         )
 
@@ -93,7 +95,7 @@ fun CalendarScreen(
             ) {
                 Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(20.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text(text = "Dodaj", fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Text(text = stringResource(R.string.action_add), fontSize = 15.sp, fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -116,7 +118,7 @@ private fun ViewModeSwitcher(selected: CalendarViewMode, onSelect: (CalendarView
                     inactiveContentColor = NavyPrimary,
                     inactiveBorderColor = NavyPrimary
                 ),
-                label = { Text(mode.label, fontWeight = FontWeight.Bold) }
+                label = { Text(stringResource(mode.labelRes), fontWeight = FontWeight.Bold) }
             )
         }
     }

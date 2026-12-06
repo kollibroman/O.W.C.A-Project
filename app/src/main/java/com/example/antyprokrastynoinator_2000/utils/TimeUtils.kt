@@ -5,9 +5,9 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
-val TaskDateTimeFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")
+val TASK_DATE_TIME_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")
 
-fun LocalDateTime.formatForTask(): String = format(TaskDateTimeFormat)
+fun LocalDateTime.formatForTask(): String = format(TASK_DATE_TIME_FORMAT)
 
 private const val MINUTES_IN_DAY = 24 * 60
 

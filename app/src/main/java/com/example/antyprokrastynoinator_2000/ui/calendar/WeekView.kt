@@ -33,8 +33,10 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.temporal.TemporalAdjusters
+import java.util.Locale
 
-private val TimeColumnWidth = 40.dp
+private val TIME_COLUMN_WIDTH = 40.dp
+private const val DEFAULT_SCROLL_HOUR = 8
 
 @Composable
 fun ColumnScope.WeekView(
@@ -56,13 +58,13 @@ fun ColumnScope.WeekView(
         selectedDate = selectedDate,
         onDateSelected = onDateChange,
         onDayClick = onDayClick,
-        leadingInset = TimeColumnWidth
+        leadingInset = TIME_COLUMN_WIDTH
     )
 
     // Na start pokazujemy okolice bieżącej godziny (albo 8:00).
     LaunchedEffect(weekStart) {
-        val hour = if (today in days) (LocalTime.now().hour - 1).coerceAtLeast(0) else 8
-        listState.scrollToItem(0, with(density) { (HourHeight * hour).roundToPx() })
+        val hour = if (today in days) (LocalTime.now().hour - 1).coerceAtLeast(0) else DEFAULT_SCROLL_HOUR
+        listState.scrollToItem(0, with(density) { (HOUR_HEIGHT * hour).roundToPx() })
     }
 
     val gridLineColor = NavyPrimary.copy(alpha = 0.22f)
@@ -82,16 +84,16 @@ fun ColumnScope.WeekView(
                     for (hour in 0..23) {
                         Row(modifier = Modifier
                             .fillMaxWidth()
-                            .height(HourHeight)) {
+                            .height(HOUR_HEIGHT)) {
                             Box(
                                 modifier = Modifier
-                                    .width(TimeColumnWidth)
+                                    .width(TIME_COLUMN_WIDTH)
                                     .fillMaxHeight()
                                     .border(0.5.dp, gridLineColor),
                                 contentAlignment = Alignment.TopCenter
                             ) {
                                 Text(
-                                    text = "%02d:00".format(hour),
+                                    text = "%02d:00".format(Locale.ROOT, hour),
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     color = NavyPrimary
@@ -114,9 +116,9 @@ fun ColumnScope.WeekView(
                 }
 
                 Row(modifier = Modifier.fillMaxWidth()) {
-                    Spacer(modifier = Modifier.width(TimeColumnWidth))
+                    Spacer(modifier = Modifier.width(TIME_COLUMN_WIDTH))
                     days.forEach { day ->
-                        BoxWithConstraints(modifier = Modifier.weight(1f).height(HourHeight * 24)) {
+                        BoxWithConstraints(modifier = Modifier.weight(1f).height(HOUR_HEIGHT * 24)) {
                             placeTasksForDay(taskList, day).forEach { pt ->
                                 if (pt.durationMin > 0) {
                                     TaskBlock(pt, columnWidth = maxWidth, compact = true, onTaskClick = onTaskClick)

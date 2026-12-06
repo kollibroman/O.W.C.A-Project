@@ -31,6 +31,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.antyprokrastynoinator_2000.data.Database
+import com.example.antyprokrastynoinator_2000.data.TaskDataSource
 import com.example.antyprokrastynoinator_2000.data.TaskRepository
 import com.example.antyprokrastynoinator_2000.model.Task
 import com.example.antyprokrastynoinator_2000.monitor.AppMonitorService
@@ -50,7 +52,7 @@ import com.example.antyprokrastynoinator_2000.viewmodel.CalendarViewModel
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
-class CalendarViewModelFactory(private val db: Database) : ViewModelProvider.Factory {
+class CalendarViewModelFactory(private val db: TaskDataSource) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(CalendarViewModel::class.java)) {
             @Suppress("UNCHECKED_CAST")
@@ -61,6 +63,8 @@ class CalendarViewModelFactory(private val db: Database) : ViewModelProvider.Fac
 }
 
 class MainActivity : ComponentActivity() {
+    private val database by lazy { Database(applicationContext) }
+
     // Zwiększane po powrocie z ustawień systemowych, żeby odświeżyć stan uprawnień.
     private var permissionRefresh by mutableIntStateOf(0)
 
@@ -77,7 +81,6 @@ class MainActivity : ComponentActivity() {
         setContent {
             Antyprokrastynoinator_2000Theme {
                 val context = LocalContext.current
-                val database = remember { Database(context) }
                 val calendarViewModel: CalendarViewModel = viewModel(
                     factory = CalendarViewModelFactory(database)
                 )

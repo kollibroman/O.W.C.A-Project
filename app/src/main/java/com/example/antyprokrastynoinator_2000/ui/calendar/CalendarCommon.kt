@@ -42,8 +42,10 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 // 1 minuta = 1 dp, więc godzina ma 60 dp.
-internal val HourHeight = 60.dp
-private val MinTaskHeight = 18.dp
+internal val HOUR_HEIGHT = 60.dp
+private val MIN_TASK_HEIGHT = 18.dp
+private const val CLOCK_REFRESH_INTERVAL_MS = 60_000L
+private const val DESCRIPTION_MIN_DURATION_MIN = 40
 
 @Composable
 internal fun rememberCurrentTime(): LocalTime {
@@ -51,7 +53,7 @@ internal fun rememberCurrentTime(): LocalTime {
     LaunchedEffect(Unit) {
         while (true) {
             currentTime = LocalTime.now()
-            delay(60_000L)
+            delay(CLOCK_REFRESH_INTERVAL_MS)
         }
     }
     return currentTime
@@ -80,7 +82,7 @@ internal fun TaskBlock(
 
     Card(
         modifier = Modifier
-            .size(width = blockWidth, height = maxOf(placed.durationMin.dp, MinTaskHeight))
+            .size(width = blockWidth, height = maxOf(placed.durationMin.dp, MIN_TASK_HEIGHT))
             .offset(x = blockWidth * placed.column, y = placed.startMin.dp)
             .padding(horizontal = if (compact) 1.dp else 2.dp, vertical = 1.dp)
             .clickable { onTaskClick(task) },
@@ -97,7 +99,7 @@ internal fun TaskBlock(
                 maxLines = if (compact) 3 else 1,
                 overflow = TextOverflow.Ellipsis
             )
-            if (!compact && task.description.isNotEmpty() && placed.durationMin >= 40) {
+            if (!compact && task.description.isNotEmpty() && placed.durationMin >= DESCRIPTION_MIN_DURATION_MIN) {
                 Text(
                     text = task.description,
                     color = content.copy(alpha = 0.85f),

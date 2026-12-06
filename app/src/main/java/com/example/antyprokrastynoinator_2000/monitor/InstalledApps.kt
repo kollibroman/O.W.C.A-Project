@@ -20,7 +20,7 @@ object InstalledApps {
         val alwaysAllowed = ForegroundAppDetector.allowedPackages(context)
         val launcherIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
 
-        return pm.queryIntentActivities(launcherIntent, 0)
+        return ForegroundAppDetector.queryActivities(pm, launcherIntent, 0)
             .distinctBy { it.activityInfo.packageName }
             .filter { it.activityInfo.packageName != context.packageName }
             .map { info ->

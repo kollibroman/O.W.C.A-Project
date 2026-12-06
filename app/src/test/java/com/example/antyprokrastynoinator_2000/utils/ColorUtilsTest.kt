@@ -6,12 +6,12 @@ import org.junit.Test
 
 class ColorUtilsTest {
 
-    private val fallback = Color(0xFF000001)
+    private val fallback = Color(0xFF2E6F95)
 
     @Test
     fun shouldParseColorWhenStoredWithHexPrefix() {
         // when
-        val result = "0xFF8B1E3F".toColorOrDefault(fallback)
+        val result = parseColorString("0xFF8B1E3F")
 
         // then
         assertEquals(Color(0xFF8B1E3F), result)
@@ -20,7 +20,7 @@ class ColorUtilsTest {
     @Test
     fun shouldParseColorWhenStoredWithHashPrefix() {
         // when
-        val result = "#FF1E4E79".toColorOrDefault(fallback)
+        val result = parseColorString("#FF1E4E79")
 
         // then
         assertEquals(Color(0xFF1E4E79), result)
@@ -29,45 +29,54 @@ class ColorUtilsTest {
     @Test
     fun shouldAddOpaqueAlphaWhenColorHasSixDigits() {
         // when
-        val result = "2E6F95".toColorOrDefault(fallback)
+        val result = parseColorString("2E6F95")
 
         // then
         assertEquals(Color(0xFF2E6F95), result)
     }
 
     @Test
-    fun shouldReturnDefaultWhenStringIsNull() {
+    fun shouldReturnFallbackWhenStringIsNull() {
         // when
-        val result = (null as String?).toColorOrDefault(fallback)
+        val result = parseColorString(null)
 
         // then
         assertEquals(fallback, result)
     }
 
     @Test
-    fun shouldReturnDefaultWhenStringIsEmpty() {
+    fun shouldReturnFallbackWhenStringIsEmpty() {
         // when
-        val result = "".toColorOrDefault(fallback)
+        val result = parseColorString("")
 
         // then
         assertEquals(fallback, result)
     }
 
     @Test
-    fun shouldReturnDefaultWhenStringIsNotHex() {
+    fun shouldReturnFallbackWhenStringIsNotHex() {
         // when
-        val result = "0xZZZZZZZZ".toColorOrDefault(fallback)
+        val result = parseColorString("0xZZZZZZZZ")
 
         // then
         assertEquals(fallback, result)
     }
 
     @Test
-    fun shouldReturnDefaultWhenStringHasWrongLength() {
+    fun shouldReturnFallbackWhenStringHasWrongLength() {
         // when
-        val result = "0xFFF".toColorOrDefault(fallback)
+        val result = parseColorString("0xFFF")
 
         // then
         assertEquals(fallback, result)
+    }
+
+    @Test
+    fun shouldWriteColorInStoredFormat() {
+        // when
+        val result = Color(0xFF8B1E3F).toColorString()
+
+        // then
+        assertEquals("0xFF8B1E3F", result)
     }
 }

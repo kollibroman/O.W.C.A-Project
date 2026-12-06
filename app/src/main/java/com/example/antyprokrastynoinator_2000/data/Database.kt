@@ -1,9 +1,11 @@
-package com.example.antyprokrastynoinator_2000
+package com.example.antyprokrastynoinator_2000.data
 
 import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import androidx.core.database.sqlite.transaction
+import com.example.antyprokrastynoinator_2000.R
 import com.example.antyprokrastynoinator_2000.model.CalendarViewMode
 import com.example.antyprokrastynoinator_2000.model.MiniTask
 import com.example.antyprokrastynoinator_2000.model.Priority
@@ -13,7 +15,8 @@ import com.example.antyprokrastynoinator_2000.utils.toColorString
 import java.time.LocalDateTime
 import java.time.ZoneOffset
 
-class Database(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME, null, DATABASE_VERSION) {
+class Database(private val context: Context) :
+    SQLiteOpenHelper(context, DATABASE_NAME, null, DATABASE_VERSION), TaskDataSource {
 
     companion object {
         private const val DATABASE_NAME = "prokrastynoinator.db"
@@ -23,17 +26,7 @@ class Database(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME, null
 
     override fun onCreate(db: SQLiteDatabase) {
         // Tabela Ustawień widoku
-        db.execSQL(
-            """
-            CREATE TABLE settings (
-                id INTEGER PRIMARY KEY,
-                callendarView INTEGER,
-                antyMode BOOLEAN,
-                permissionsAsked BOOLEAN DEFAULT 0
-            )
-            """.trimIndent()
-        )
-        db.execSQL("INSERT INTO settings (id, callendarView, antyMode, permissionsAsked) VALUES ($SETTINGS_ROW_ID, 0, 1, 0)")
+        createSettingsTable(db)
 
         // Tabela priorytetów (level: im mniejszy, tym ważniejszy)
         db.execSQL(
@@ -47,14 +40,19 @@ class Database(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME, null
             )
             """.trimIndent()
         )
-        db.execSQL(
-            """
-            INSERT INTO priority (priorityName, color, alarmOn, level) VALUES
-            ('bardzo ważne', '0xFF8B1E3F', 1, 1),
-            ('ważne', '0xFF1E4E79', 1, 2),
-            ('mało ważne', '0xFF2E6F95', 0, 3);
-            """.trimIndent()
+        val defaultPriorities = listOf(
+            Triple(R.string.priority_very_important, "0xFF8B1E3F", true),
+            Triple(R.string.priority_important, "0xFF1E4E79", true),
+            Triple(R.string.priority_less_important, "0xFF2E6F95", false)
         )
+        defaultPriorities.forEachIndexed { index, (nameRes, color, alarmOn) ->
+            db.insert("priority", null, ContentValues().apply {
+                put("priorityName", context.getString(nameRes))
+                put("color", color)
+                put("alarmOn", if (alarmOn) 1 else 0)
+                put("level", index + 1)
+            })
+        }
 
         // Tabela Zadań (Główna tabela), nie da się usunąć priorytetu gdy ma przypisany task
         db.execSQL(
@@ -104,16 +102,56 @@ class Database(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME, null
         }
         if (oldVersion < 3) {
             // Migracja bez utraty danych użytkownika
-            db.execSQL("ALTER TABLE priority ADD COLUMN level INTEGER")
-            db.execSQL("UPDATE priority SET level = id")
-            db.execSQL("ALTER TABLE settings ADD COLUMN permissionsAsked BOOLEAN DEFAULT 0")
-            db.execSQL(
-                "INSERT OR IGNORE INTO settings (id, callendarView, antyMode, permissionsAsked) " +
-                        "VALUES ($SETTINGS_ROW_ID, 0, 1, 0)"
-            )
+            if (!hasColumn(db, "priority", "alarmOn")) {
+                db.execSQL("ALTER TABLE priority ADD COLUMN alarmOn BOOLEAN DEFAULT 1")
+            }
+            if (!hasColumn(db, "priority", "level")) {
+                db.execSQL("ALTER TABLE priority ADD COLUMN level INTEGER")
+                db.execSQL("UPDATE priority SET level = id")
+            }
+            if (hasTable(db, "settings")) {
+                if (!hasColumn(db, "settings", "permissionsAsked")) {
+                    db.execSQL("ALTER TABLE settings ADD COLUMN permissionsAsked BOOLEAN DEFAULT 0")
+                }
+                insertDefaultSettings(db)
+            } else {
+                createSettingsTable(db)
+            }
             createWhitelistTable(db)
         }
     }
+
+    private fun createSettingsTable(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE settings (
+                id INTEGER PRIMARY KEY,
+                callendarView INTEGER,
+                antyMode BOOLEAN,
+                permissionsAsked BOOLEAN DEFAULT 0
+            )
+            """.trimIndent()
+        )
+        insertDefaultSettings(db)
+    }
+
+    private fun insertDefaultSettings(db: SQLiteDatabase) {
+        db.execSQL(
+            "INSERT OR IGNORE INTO settings (id, callendarView, antyMode, permissionsAsked) " +
+                    "VALUES ($SETTINGS_ROW_ID, 0, 1, 0)"
+        )
+    }
+
+    private fun hasTable(db: SQLiteDatabase, table: String): Boolean =
+        db.rawQuery(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", arrayOf(table)
+        ).use { it.moveToFirst() }
+
+    private fun hasColumn(db: SQLiteDatabase, table: String, column: String): Boolean =
+        db.rawQuery("PRAGMA table_info($table)", null).use { c ->
+            val nameIndex = c.getColumnIndexOrThrow("name")
+            generateSequence { if (c.moveToNext()) c.getString(nameIndex) else null }.any { it == column }
+        }
 
     override fun onConfigure(db: SQLiteDatabase) {
         super.onConfigure(db)
@@ -122,22 +160,14 @@ class Database(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME, null
 
     // ---------- ZADANIA ----------
 
-    fun addTask(task: Task): Long {
-        val db = this.writableDatabase
-        var taskId: Long = -1
-
-        db.beginTransaction()
-        try {
-            taskId = db.insert("tasks", null, taskValues(task, isDone = false))
-            insertMiniTasks(db, taskId, task.miniTasks)
-            db.setTransactionSuccessful()
-        } finally {
-            db.endTransaction()
+    override fun addTask(task: Task): Long =
+        writableDatabase.transaction {
+            val taskId = insert("tasks", null, taskValues(task, isDone = false))
+            insertMiniTasks(this, taskId, task.miniTasks)
+            taskId
         }
-        return taskId
-    }
 
-    fun getTasks(): List<Task> {
+    override fun getTasks(): List<Task> {
         val prioritiesById = getPriorities().associateBy { it.id }
         val tasks = mutableListOf<Task>()
         val db = this.readableDatabase
@@ -151,7 +181,7 @@ class Database(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME, null
                 tasks.add(
                     Task(
                         id = id,
-                        taskName = cursor.getString(cursor.getColumnIndexOrThrow("taskName")),
+                        taskName = cursor.getString(cursor.getColumnIndexOrThrow("taskName")).orEmpty(),
                         description = cursor.getString(cursor.getColumnIndexOrThrow("description")) ?: "",
                         start = LocalDateTime.ofEpochSecond(
                             cursor.getLong(cursor.getColumnIndexOrThrow("start_date")), 0, ZoneOffset.UTC
@@ -176,7 +206,7 @@ class Database(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME, null
                 result.add(
                     MiniTask(
                         id = c.getInt(c.getColumnIndexOrThrow("id")),
-                        name = c.getString(c.getColumnIndexOrThrow("miniTaskName")),
+                        name = c.getString(c.getColumnIndexOrThrow("miniTaskName")).orEmpty(),
                         done = c.getInt(c.getColumnIndexOrThrow("is_done")) == 1
                     )
                 )
@@ -185,20 +215,15 @@ class Database(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME, null
         return result
     }
 
-    fun updateTask(task: Task) {
-        val db = this.writableDatabase
-        db.beginTransaction()
-        try {
-            db.update("tasks", taskValues(task, task.isDone), "id = ?", arrayOf(task.id.toString()))
-            db.delete("miniTasks", "taskId = ?", arrayOf(task.id.toString()))
-            insertMiniTasks(db, task.id.toLong(), task.miniTasks)
-            db.setTransactionSuccessful()
-        } finally {
-            db.endTransaction()
+    override fun updateTask(task: Task) {
+        writableDatabase.transaction {
+            update("tasks", taskValues(task, task.isDone), "id = ?", arrayOf(task.id.toString()))
+            delete("miniTasks", "taskId = ?", arrayOf(task.id.toString()))
+            insertMiniTasks(this, task.id.toLong(), task.miniTasks)
         }
     }
 
-    fun deleteTask(taskId: Int) {
+    override fun deleteTask(taskId: Int) {
         writableDatabase.delete("tasks", "id = ?", arrayOf(taskId.toString()))
     }
 
@@ -223,14 +248,14 @@ class Database(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME, null
 
     // ---------- PRIORYTETY ----------
 
-    fun getPriorities(): List<Priority> {
+    override fun getPriorities(): List<Priority> {
         val priorities = mutableListOf<Priority>()
         readableDatabase.rawQuery("SELECT * FROM priority ORDER BY level, id", null).use { c ->
             while (c.moveToNext()) {
                 priorities.add(
                     Priority(
                         id = c.getInt(c.getColumnIndexOrThrow("id")),
-                        name = c.getString(c.getColumnIndexOrThrow("priorityName")),
+                        name = c.getString(c.getColumnIndexOrThrow("priorityName")).orEmpty(),
                         color = parseColorString(c.getString(c.getColumnIndexOrThrow("color"))),
                         alarmOn = c.getInt(c.getColumnIndexOrThrow("alarmOn")) == 1,
                         level = c.getInt(c.getColumnIndexOrThrow("level"))
@@ -241,7 +266,7 @@ class Database(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME, null
         return priorities
     }
 
-    fun addPriority(priority: Priority): Long {
+    override fun addPriority(priority: Priority): Long {
         val db = writableDatabase
         val nextLevel = db.rawQuery("SELECT COALESCE(MAX(level), 0) + 1 FROM priority", null).use { c ->
             if (c.moveToFirst()) c.getInt(0) else 1
@@ -249,7 +274,7 @@ class Database(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME, null
         return db.insert("priority", null, priorityValues(priority).apply { put("level", nextLevel) })
     }
 
-    fun updatePriority(priority: Priority) {
+    override fun updatePriority(priority: Priority) {
         writableDatabase.update(
             "priority", priorityValues(priority), "id = ?", arrayOf(priority.id.toString())
         )
@@ -262,36 +287,31 @@ class Database(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME, null
     }
 
     // Zapisuje kolejność ważności: pierwszy na liście = najważniejszy.
-    fun reorderPriorities(orderedIds: List<Int>) {
-        val db = writableDatabase
-        db.beginTransaction()
-        try {
+    override fun reorderPriorities(orderedIds: List<Int>) {
+        writableDatabase.transaction {
             orderedIds.forEachIndexed { index, id ->
-                db.update(
+                update(
                     "priority",
                     ContentValues().apply { put("level", index + 1) },
                     "id = ?",
                     arrayOf(id.toString())
                 )
             }
-            db.setTransactionSuccessful()
-        } finally {
-            db.endTransaction()
         }
     }
 
-    fun countTasksWithPriority(priorityId: Int): Int =
+    override fun countTasksWithPriority(priorityId: Int): Int =
         readableDatabase.rawQuery(
             "SELECT COUNT(*) FROM tasks WHERE priority = ?", arrayOf(priorityId.toString())
         ).use { c -> if (c.moveToFirst()) c.getInt(0) else 0 }
 
-    fun deletePriority(priorityId: Int) {
+    override fun deletePriority(priorityId: Int) {
         writableDatabase.delete("priority", "id = ?", arrayOf(priorityId.toString()))
     }
 
     // ---------- WHITELISTA APLIKACJI ----------
 
-    fun getWhitelist(): Set<String> {
+    override fun getWhitelist(): Set<String> {
         val result = mutableSetOf<String>()
         readableDatabase.rawQuery("SELECT packageName FROM whitelist", null).use { c ->
             while (c.moveToNext()) result.add(c.getString(0))
@@ -299,7 +319,7 @@ class Database(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME, null
         return result
     }
 
-    fun setWhitelisted(packageName: String, allowed: Boolean) {
+    override fun setWhitelisted(packageName: String, allowed: Boolean) {
         val db = writableDatabase
         if (allowed) {
             db.insertWithOnConflict(
@@ -315,21 +335,21 @@ class Database(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME, null
 
     // ---------- USTAWIENIA ----------
 
-    fun getCalendarView(): CalendarViewMode =
+    override fun getCalendarView(): CalendarViewMode =
         readableDatabase.rawQuery(
             "SELECT callendarView FROM settings WHERE id = $SETTINGS_ROW_ID", null
         ).use { c -> CalendarViewMode.fromOrdinal(if (c.moveToFirst()) c.getInt(0) else 0) }
 
-    fun setCalendarView(mode: CalendarViewMode) {
+    override fun setCalendarView(mode: CalendarViewMode) {
         updateSettings(ContentValues().apply { put("callendarView", mode.ordinal) })
     }
 
-    fun wasPermissionsPromptShown(): Boolean =
+    override fun wasPermissionsPromptShown(): Boolean =
         readableDatabase.rawQuery(
             "SELECT permissionsAsked FROM settings WHERE id = $SETTINGS_ROW_ID", null
         ).use { c -> c.moveToFirst() && c.getInt(0) == 1 }
 
-    fun markPermissionsPromptShown() {
+    override fun markPermissionsPromptShown() {
         updateSettings(ContentValues().apply { put("permissionsAsked", 1) })
     }
 

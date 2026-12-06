@@ -32,6 +32,8 @@ import com.example.antyprokrastynoinator_2000.ui.theme.ErrorRed
 import com.example.antyprokrastynoinator_2000.ui.theme.IceBlue
 import com.example.antyprokrastynoinator_2000.ui.theme.IceBlueLight
 import com.example.antyprokrastynoinator_2000.ui.theme.NavyPrimary
+import androidx.compose.ui.res.stringResource
+import com.example.antyprokrastynoinator_2000.R
 
 enum class AppScreen { CALENDAR, PRIORITIES, WHITELIST }
 
@@ -55,7 +57,7 @@ fun AppDrawer(
         ) {
             Spacer(Modifier.height(16.dp))
             Text(
-                text = "Prokrastynoinator2000",
+                text = stringResource(R.string.app_title),
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
                 color = NavyPrimary,
@@ -63,7 +65,7 @@ fun AppDrawer(
             )
             HorizontalDivider(color = NavyPrimary.copy(alpha = 0.2f))
 
-            SectionLabel("Widok kalendarza")
+            SectionLabel(stringResource(R.string.drawer_section_view))
             val viewIcons = mapOf(
                 CalendarViewMode.DAY to Icons.Filled.Today,
                 CalendarViewMode.WEEK to Icons.Filled.ViewWeek,
@@ -71,7 +73,7 @@ fun AppDrawer(
             )
             CalendarViewMode.entries.forEach { mode ->
                 DrawerItem(
-                    label = mode.label,
+                    label = stringResource(mode.labelRes),
                     icon = viewIcons.getValue(mode),
                     selected = currentScreen == AppScreen.CALENDAR && viewMode == mode,
                     onClick = { onViewModeSelected(mode) }
@@ -83,26 +85,26 @@ fun AppDrawer(
                 modifier = Modifier.padding(vertical = 8.dp)
             )
 
-            SectionLabel("Ustawienia")
+            SectionLabel(stringResource(R.string.drawer_section_settings))
             DrawerItem(
-                label = "Priorytety",
+                label = stringResource(R.string.drawer_priorities),
                 icon = Icons.Filled.Flag,
                 selected = currentScreen == AppScreen.PRIORITIES,
                 onClick = { onScreenSelected(AppScreen.PRIORITIES) }
             )
             DrawerItem(
-                label = "Dozwolone aplikacje",
+                label = stringResource(R.string.drawer_whitelist),
                 icon = Icons.Filled.Apps,
                 selected = currentScreen == AppScreen.WHITELIST,
                 onClick = { onScreenSelected(AppScreen.WHITELIST) }
             )
             DrawerItem(
-                label = "Uprawnienia",
+                label = stringResource(R.string.drawer_permissions),
                 icon = Icons.Filled.Security,
                 selected = false,
                 onClick = onPermissionsClick,
                 badge = if (permissionsMissing) {
-                    { Badge(containerColor = ErrorRed, contentColor = Color.White) { Text("!") } }
+                    { Badge(containerColor = ErrorRed, contentColor = Color.White) { Text(stringResource(R.string.drawer_permissions_badge)) } }
                 } else null
             )
             Spacer(Modifier.height(16.dp))

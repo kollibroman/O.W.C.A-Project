@@ -40,8 +40,11 @@ import com.example.antyprokrastynoinator_2000.ui.theme.NavyPrimary
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
+import androidx.compose.ui.res.stringResource
+import com.example.antyprokrastynoinator_2000.R
+import java.util.Locale
 
-private val DayDateFormat = DateTimeFormatter.ofPattern("dd.MM.yyyy")
+private val DAY_DATE_FORMAT = DateTimeFormatter.ofPattern("dd.MM.yyyy")
 
 @Composable
 fun ColumnScope.DayView(
@@ -65,10 +68,10 @@ fun ColumnScope.DayView(
         verticalAlignment = Alignment.CenterVertically
     ) {
         IconButton(onClick = { onDateChange(selectedDate.minusDays(1)) }) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, tint = IceBlue, contentDescription = "Poprzedni dzień")
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, tint = IceBlue, contentDescription = stringResource(R.string.calendar_previous_day))
         }
         Text(
-            text = "Godziny",
+            text = stringResource(R.string.calendar_hours),
             color = IceBlue,
             textAlign = TextAlign.Center,
             fontWeight = FontWeight.Bold,
@@ -79,7 +82,7 @@ fun ColumnScope.DayView(
                 .padding(6.dp)
         )
         Text(
-            text = selectedDate.format(DayDateFormat),
+            text = selectedDate.format(DAY_DATE_FORMAT),
             color = IceBlue,
             modifier = Modifier
                 .weight(3f)
@@ -89,7 +92,7 @@ fun ColumnScope.DayView(
             fontSize = 15.sp
         )
         IconButton(onClick = { onDateChange(selectedDate.plusDays(1)) }) {
-            Icon(Icons.AutoMirrored.Filled.ArrowForward, tint = IceBlue, contentDescription = "Następny dzień")
+            Icon(Icons.AutoMirrored.Filled.ArrowForward, tint = IceBlue, contentDescription = stringResource(R.string.calendar_next_day))
         }
     }
 
@@ -124,7 +127,7 @@ fun ColumnScope.DayView(
                     for (hour in 0..23) {
                         Row(modifier = Modifier
                             .fillMaxWidth()
-                            .height(HourHeight)) {
+                            .height(HOUR_HEIGHT)) {
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
@@ -134,7 +137,7 @@ fun ColumnScope.DayView(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    text = "%02d:00".format(hour),
+                                    text = "%02d:00".format(Locale.ROOT, hour),
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     color = NavyPrimary
@@ -152,7 +155,7 @@ fun ColumnScope.DayView(
 
                 Row(modifier = Modifier.fillMaxWidth()) {
                     Spacer(modifier = Modifier.weight(1f))
-                    BoxWithConstraints(modifier = Modifier.weight(3f).height(HourHeight * 24)) {
+                    BoxWithConstraints(modifier = Modifier.weight(3f).height(HOUR_HEIGHT * 24)) {
                         placedTasks.forEach { pt ->
                             if (pt.durationMin > 0) {
                                 TaskBlock(pt, columnWidth = maxWidth, compact = false, onTaskClick = onTaskClick)
