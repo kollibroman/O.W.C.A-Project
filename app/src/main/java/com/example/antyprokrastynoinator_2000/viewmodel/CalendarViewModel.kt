@@ -58,8 +58,6 @@ class CalendarViewModel(private val database: TaskDataSource) : ViewModel() {
     private fun currentLevel(priority: Priority): Int =
         _priorityList.value.firstOrNull { it.id == priority.id }?.level ?: priority.level
 
-    // ---------- ZADANIA ----------
-
     fun addTask(newTask: Task): Boolean {
         if (hasCollision(newTask)) return false
         database.addTask(newTask)
@@ -79,9 +77,6 @@ class CalendarViewModel(private val database: TaskDataSource) : ViewModel() {
         database.deleteTask(taskId)
         loadTasks()
     }
-
-    // ---------- PRIORYTETY ----------
-
     fun addPriority(priority: Priority) {
         database.addPriority(priority)
         loadPriorities()
@@ -114,14 +109,10 @@ class CalendarViewModel(private val database: TaskDataSource) : ViewModel() {
         return PriorityDeleteResult.Deleted
     }
 
-    // ---------- WHITELISTA ----------
-
     fun setWhitelisted(packageName: String, allowed: Boolean) {
         database.setWhitelisted(packageName, allowed)
         TaskRepository.refreshWhitelist(database)
     }
-
-    // ---------- USTAWIENIA ----------
 
     fun setViewMode(mode: CalendarViewMode) {
         _viewMode.value = mode
