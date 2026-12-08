@@ -1,7 +1,9 @@
 package com.example.antyprokrastynoinator_2000
 
 import androidx.compose.ui.graphics.Color
+import com.example.antyprokrastynoinator_2000.data.TaskDataSource
 import com.example.antyprokrastynoinator_2000.data.TaskRepository
+import com.example.antyprokrastynoinator_2000.model.CalendarViewMode
 import com.example.antyprokrastynoinator_2000.model.Priority
 import com.example.antyprokrastynoinator_2000.model.Task
 import com.example.antyprokrastynoinator_2000.ui.theme.NavyPrimary
@@ -16,6 +18,7 @@ import org.junit.Test
 import java.time.LocalDateTime
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.pow
 
 class ColorAndRepositoryTest {
 
@@ -53,16 +56,35 @@ class ColorAndRepositoryTest {
         fun task(id: Int, p: Priority) =
             Task(id, "t$id", "", emptyList(), now.minusHours(1), now.plusHours(1), p)
 
-        TaskRepository.tasks.value = listOf(task(1, noAlarm))
+        TaskRepository.refreshTasks(FakeSource(listOf(task(1, noAlarm))))
         assertNull(TaskRepository.activeTask(now))
 
-        TaskRepository.tasks.value = listOf(task(1, normal), task(2, important))
+        TaskRepository.refreshTasks(FakeSource(listOf(task(1, normal), task(2, important))))
         assertEquals(2, TaskRepository.activeTask(now)?.id)
+    }
+
+    private class FakeSource(private val tasks: List<Task>) : TaskDataSource {
+        override fun getTasks() = tasks
+        override fun addTask(task: Task): Long = error("unused")
+        override fun updateTask(task: Task) = error("unused")
+        override fun deleteTask(taskId: Int) = error("unused")
+        override fun getPriorities(): List<Priority> = emptyList()
+        override fun addPriority(priority: Priority): Long = error("unused")
+        override fun updatePriority(priority: Priority) = error("unused")
+        override fun reorderPriorities(orderedIds: List<Int>) = error("unused")
+        override fun countTasksWithPriority(priorityId: Int): Int = error("unused")
+        override fun deletePriority(priorityId: Int) = error("unused")
+        override fun getWhitelist(): Set<String> = emptySet()
+        override fun setWhitelisted(packageName: String, allowed: Boolean) = error("unused")
+        override fun getCalendarView(): CalendarViewMode = error("unused")
+        override fun setCalendarView(mode: CalendarViewMode) = error("unused")
+        override fun wasPermissionsPromptShown(): Boolean = error("unused")
+        override fun markPermissionsPromptShown() = error("unused")
     }
 
     private fun contrast(a: Color, b: Color): Double {
         fun lum(c: Color): Double {
-            fun ch(v: Float) = if (v <= 0.03928) v / 12.92 else Math.pow((v + 0.055) / 1.055, 2.4)
+            fun ch(v: Float) = if (v <= 0.03928) v / 12.92 else ((v + 0.055) / 1.055).pow(2.4)
             return 0.2126 * ch(c.red) + 0.7152 * ch(c.green) + 0.0722 * ch(c.blue)
         }
         val l1 = lum(a); val l2 = lum(b)
